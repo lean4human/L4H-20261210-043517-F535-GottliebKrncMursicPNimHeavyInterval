@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Partitions are finite weakly decreasing lists of positive integers.",
+      "id": "partitions",
+      "lean_fragment": "def PNimHeavyInterval.IsPartition (p : PNimHeavyInterval.Position) : Prop :=\n  p.Pairwise (· ≥ ·) ∧ p.all (· > 0) = true",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In normal-play 1-PNim, a position is a single integer partition. A move deletes any nonempty subset of rows or any nonempty subset of columns from its Young diagram, then merges what remains.",
+      "id": "normal-play-moves",
+      "lean_fragment": "/-- Delete the indicated zero-based diagram columns and merge what remains. -/\ndef PNimHeavyInterval.deleteColumns (p deleted : PNimHeavyInterval.Position) :\n    PNimHeavyInterval.Position :=\n  (p.map fun n => n - (deleted.filter fun j => j < n).length).filter (· != 0)\n\n/-- Delete a nonempty subset of rows. -/\ndef PNimHeavyInterval.rowMoves (p : PNimHeavyInterval.Position) : List PNimHeavyInterval.Position :=\n  p.sublists.filter (fun q => q.length < p.length)\n\n/-- Delete a nonempty subset of the columns present in the first row. -/\ndef PNimHeavyInterval.columnMoves (p : PNimHeavyInterval.Position) :\n    List PNimHeavyInterval.Position :=\n  ((List.range (p.headD 0)).sublists.filter (· != [])).map (PNimHeavyInterval.deleteColumns p)\n\n/-- All 1-PNim followers. The sum filter is redundant on positive partitions. -/\ndef PNimHeavyInterval.moves (p : PNimHeavyInterval.Position) : List PNimHeavyInterval.Position :=\n  (PNimHeavyInterval.rowMoves p ++ PNimHeavyInterval.columnMoves p).filter (fun q => q.sum < p.sum)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The empty diagram is terminal with Sprague–Grundy value $0$. For any position $\\lambda$, let $G(\\lambda)$ be its Sprague–Grundy value, the least nonnegative integer absent from the values of its one-move followers.",
+      "id": "sprague-grundy",
+      "lean_fragment": "/-- The 1-PNim Grundy function, recursively evaluated by cell count. -/\ndef PNimHeavyInterval.grundy : PNimHeavyInterval.Position → Nat :=\n  (measure List.sum).wf.fix fun p rec =>\n    PNimHeavyInterval.mex ((PNimHeavyInterval.moves p).attach.map (fun q => rec q.val (by\n      have hq := q.property\n      simp only [PNimHeavyInterval.moves, List.mem_filter] at hq\n      have hdecreases : q.val.sum < p.sum := of_decide_eq_true hq.2\n      exact hdecreases))).toFinset",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A nonempty partition $\\lambda=(\\lambda_1,\\dots,\\lambda_r)$ is heavy when $G(\\lambda)=\\lambda_1+r-1$, the maximum length of a play from $\\lambda$.",
+      "id": "heaviness",
+      "lean_fragment": "def PNimHeavyInterval.heavy (p : PNimHeavyInterval.Position) : Prop :=\n  p ≠ [] ∧ PNimHeavyInterval.grundy p = p.headD 0 + p.length - 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $\\lambda=(\\lambda_1,\\dots,\\lambda_r)$ and $\\mu=(\\mu_1,\\dots,\\mu_s)$, the Young order $\\lambda\\le\\mu$ means $r\\le s$ and $\\lambda_i\\le\\mu_i$ for every $1\\le i\\le r$.",
+      "id": "young-order",
+      "lean_fragment": "def PNimHeavyInterval.youngLE (p q : PNimHeavyInterval.Position) : Prop :=\n  p.length ≤ q.length ∧ (p.zip q).all (fun pair => pair.1 ≤ pair.2) = true",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For all integers $a,b$ with $0\\le b\\le a$, let $R_{a,b}=((a+1)^{b+1})$ denote the rectangle with $b+1$ rows of length $a+1$, and let $S_{a,b}=(a+1,a,\\ldots,a-b+1)$.",
+      "id": "rectangle-and-staircase",
+      "lean_fragment": "def PNimHeavyInterval.rectangle (a b : Nat) : PNimHeavyInterval.Position :=\n  List.replicate (b + 1) (a + 1)\n\ndef PNimHeavyInterval.staircase (a b : Nat) : PNimHeavyInterval.Position :=\n  (List.range (b + 1)).map (fun i => a + 1 - i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The requirement $0\\le b\\le a$ makes both displayed endpoints nonempty partitions.",
+      "id": "admissible-parameters",
+      "lean_fragment": "  ∀ a b : Nat, b ≤ a → PNimHeavyInterval.heavy (PNimHeavyInterval.rectangle a b) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $R_{a,b}$ is heavy, then every partition $\\lambda$ in the closed Young interval $S_{a,b}\\le\\lambda\\le R_{a,b}$ is heavy.",
+      "id": "heavy-interval-implication",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ a b : Nat, b ≤ a → PNimHeavyInterval.heavy (PNimHeavyInterval.rectangle a b) →\n    ∀ p : PNimHeavyInterval.Position, PNimHeavyInterval.IsPartition p →\n      PNimHeavyInterval.youngLE (PNimHeavyInterval.staircase a b) p →\n      PNimHeavyInterval.youngLE p (PNimHeavyInterval.rectangle a b) → PNimHeavyInterval.heavy p",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-307f20272cc1c88604d76c5b48e8bad295306716",
+  "reading": {
+    "en": {
+      "contribution": "The target fixes the full universal implication of Conjecture 2 using two Young comparisons, the normal-play row and column moves and mex recursion on cell count.",
+      "credit": "Eric Gottlieb, Matjaž Krnc, and Peter Muršič pose Conjecture 2 in arXiv:2506.04991v1, §6, p. 14, dated 5 June 2025. The TrureTuring team provides the pinned formal refutation at 60e05b8f00446405fcf3d4251896a4c004852ef7.",
+      "motivation": "The conjecture asks whether a heavy rectangle forces every partition above its consecutive staircase in Young order to be heavy. Proposition 4 treats the lower endpoint and Observation 9 characterizes heavy rectangles.",
+      "statement": "In normal-play 1-PNim, a position is a single integer partition. A move deletes any nonempty subset of rows or any nonempty subset of columns from its Young diagram, then merges what remains. The empty diagram is terminal with Sprague–Grundy value $0$. For any position $\\lambda$, let $G(\\lambda)$ be its Sprague–Grundy value, the least nonnegative integer absent from the values of its one-move followers. A nonempty partition $\\lambda=(\\lambda_1,\\dots,\\lambda_r)$ is heavy when $G(\\lambda)=\\lambda_1+r-1$, the maximum length of a play from $\\lambda$.\n\nFor all integers $a,b$ with $0\\le b\\le a$, let $R_{a,b}=((a+1)^{b+1})$ denote the rectangle with $b+1$ rows of length $a+1$, and let $S_{a,b}=(a+1,a,\\ldots,a-b+1)$. If $R_{a,b}$ is heavy, then every partition $\\lambda$ in the closed Young interval $S_{a,b}\\le\\lambda\\le R_{a,b}$ is heavy.",
+      "title": "Gottlieb–Krnc–Muršič Conjecture 2 on heavy Young intervals in 1-PNim"
+    },
+    "zh": {
+      "contribution": "形式化目标保留猜想 2 的全称蕴含。Lean 用两条 Young 序比较限定闭区间，并按格子数递减对正常玩法的后继作 mex 递归。",
+      "credit": "Eric Gottlieb、Matjaž Krnc 和 Peter Muršič 在 2025 年 6 月 5 日的 arXiv:2506.04991v1 第 6 节第 14 页提出猜想 2。TrureTuring 团队的否证固定在提交 60e05b8f00446405fcf3d4251896a4c004852ef7。",
+      "motivation": "猜想研究上端矩形的重性是否传递到指定连续阶梯上方整个 Young 闭区间。命题 4 处理下端点，观察 9 刻画哪些矩形是重的。",
+      "statement": "在正常玩法的单分拆 PNim（1-PNim）中，一个局面是一个整数分拆。每步从其 Young 图中删除任意非空的一组行或任意非空的一组列，再将剩余部分合并。空图是终局，Sprague–Grundy 值为 $0$。对任意局面 $\\lambda$，记 $G(\\lambda)$ 为其 Sprague–Grundy 值，即所有一步可达局面的值中未出现的最小非负整数。若非空分拆 $\\lambda=(\\lambda_1,\\dots,\\lambda_r)$ 满足 $G(\\lambda)=\\lambda_1+r-1$，即该值等于从 $\\lambda$ 出发的最长对局步数，则称 $\\lambda$ 为重分拆。\n\n对任意满足 $0\\le b\\le a$ 的整数 $a,b$，记 $R_{a,b}=((a+1)^{b+1})$ 为由 $b+1$ 个长度为 $a+1$ 的行组成的矩形分拆，记 $S_{a,b}=(a+1,a,\\ldots,a-b+1)$。若 $R_{a,b}$ 是重分拆，则 Young 格的闭区间 $S_{a,b}\\le\\lambda\\le R_{a,b}$ 中的每个分拆 $\\lambda$ 都是重分拆。",
+      "title": "Gottlieb–Krnc–Muršič 猜想 2：单分拆 PNim 的重分拆区间"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-043517-F535-GottliebKrncMursicPNimHeavyInterval",
+  "review_scope": {
+    "boundary_cases": "The domain includes b = 0, b = a, and both endpoints. The empty diagram is terminal with value zero and is excluded from the interval by its nonempty lower bound.",
+    "correspondence": {
+      "conclusion": "Every candidate in the indicated closed interval has ordinary Grundy value equal to its longest-play length.",
+      "correspondence": "Natural binders express the well-formed parameter domain. Rowwise comparisons and the recursive normal-play Grundy computation match the source.",
+      "definitions": "Sections 2 and 3 supply positive partitions, Young order, normal-play mex, row and column deletion, and the longest-play length.",
+      "hypotheses": "Admissible nonempty endpoints give 0 ≤ b ≤ a. The rectangle is heavy and the arbitrary candidate is a partition meeting both Young bounds.",
+      "reviewer": "site-review-Pl_dIWnYPaMrPHO5cRgojWyPQ8vs1YoX9VY2APNq9U4",
+      "scope": "The target is the positive universal implication for single-partition normal play in the 5 June 2025 preprint.",
+      "source_statement": "Conjecture 2 of arXiv:2506.04991v1, §6, p. 14, quantifies over every partition between the specified staircase and a heavy rectangle."
+    },
+    "dependencies": "The frozen target imports Mathlib. The separate pinned proof citation imports PnimHeavyIntervalRefutation, whose mex comes from CrimGrundyRefutation.",
+    "domains": "Finite positive weakly decreasing row lists represent partitions. Integer parameters for both nonempty endpoints satisfy 0 ≤ b ≤ a.",
+    "nonvacuity": "The case a = b = 0 gives the heavy one-cell diagram. At a = 8 and b = 7 the cited refutation uses a heavy rectangle and a strict interior partition.",
+    "preparer": "site-publication-307f20272cc1c88604d76c5b48e8bad295306716",
+    "reviewer": "site-review-Pl_dIWnYPaMrPHO5cRgojWyPQ8vs1YoX9VY2APNq9U4",
+    "source_sha256": "ad34231d0252b76010fb6a9c0495c54de3e0ab16c3817705045963ceea59d6e3",
+    "target_digest": "a346cb44452a869a39198145aff84ef3ad0bb308494ce1d5c4c40764cd93d6d5"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Eric Gottlieb",
+      "Matjaž Krnc",
+      "Peter Muršič"
+    ],
+    "locator": "§6, Conjecture 2, printed and PDF p. 14.",
+    "path": "README.md",
+    "prior_credit": "Gottlieb, Krnc, and Muršič posed the conjecture in their 2025 preprint. The TrureTuring team gives a formal refutation at the cited fixed revision with a = 8 and b = 7. The upper rectangle is heavy, while the intervening partition (9, 9, 8, 8, 8, 5, 5, 5) has Sprague–Grundy value 3 and longest-play length 16.",
+    "revision": "307f20272cc1c88604d76c5b48e8bad295306716",
+    "sha256": "ad34231d0252b76010fb6a9c0495c54de3e0ab16c3817705045963ceea59d6e3"
+  },
+  "source_digest": "ad34231d0252b76010fb6a9c0495c54de3e0ab16c3817705045963ceea59d6e3",
+  "sources": {
+    "README.md": {
+      "sha256": "ad34231d0252b76010fb6a9c0495c54de3e0ab16c3817705045963ceea59d6e3"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- The least natural number missing from a finite set of natural numbers. -/\ndef PNimHeavyInterval.mex (s : Finset Nat) : Nat :=\n  (Finset.range (s.card + 1) \\ s).min' (by\n    apply Finset.sdiff_nonempty.mpr\n    intro h\n    have hc := Finset.card_le_card h\n    simp only [Finset.card_range] at hc\n    omega)\n\n/-- A partition is represented by its nonincreasing positive row lengths. -/\nabbrev PNimHeavyInterval.Position := List Nat\n\n/-- Delete the indicated zero-based diagram columns and merge what remains. -/\ndef PNimHeavyInterval.deleteColumns (p deleted : PNimHeavyInterval.Position) :\n    PNimHeavyInterval.Position :=\n  (p.map fun n => n - (deleted.filter fun j => j < n).length).filter (· != 0)\n\n/-- Delete a nonempty subset of rows. -/\ndef PNimHeavyInterval.rowMoves (p : PNimHeavyInterval.Position) : List PNimHeavyInterval.Position :=\n  p.sublists.filter (fun q => q.length < p.length)\n\n/-- Delete a nonempty subset of the columns present in the first row. -/\ndef PNimHeavyInterval.columnMoves (p : PNimHeavyInterval.Position) :\n    List PNimHeavyInterval.Position :=\n  ((List.range (p.headD 0)).sublists.filter (· != [])).map (PNimHeavyInterval.deleteColumns p)\n\n/-- All 1-PNim followers. The sum filter is redundant on positive partitions. -/\ndef PNimHeavyInterval.moves (p : PNimHeavyInterval.Position) : List PNimHeavyInterval.Position :=\n  (PNimHeavyInterval.rowMoves p ++ PNimHeavyInterval.columnMoves p).filter (fun q => q.sum < p.sum)\n\n/-- The 1-PNim Grundy function, recursively evaluated by cell count. -/\ndef PNimHeavyInterval.grundy : PNimHeavyInterval.Position → Nat :=\n  (measure List.sum).wf.fix fun p rec =>\n    PNimHeavyInterval.mex ((PNimHeavyInterval.moves p).attach.map (fun q => rec q.val (by\n      have hq := q.property\n      simp only [PNimHeavyInterval.moves, List.mem_filter] at hq\n      have hdecreases : q.val.sum < p.sum := of_decide_eq_true hq.2\n      exact hdecreases))).toFinset\n\n/-- Nonincreasing positive lists, including the empty partition. -/\ndef PNimHeavyInterval.IsPartition (p : PNimHeavyInterval.Position) : Prop :=\n  p.Pairwise (· ≥ ·) ∧ p.all (· > 0) = true\n\n/-- Young's-lattice order, expressed by length and aligned row comparisons. -/\ndef PNimHeavyInterval.youngLE (p q : PNimHeavyInterval.Position) : Prop :=\n  p.length ≤ q.length ∧ (p.zip q).all (fun pair => pair.1 ≤ pair.2) = true\n\ndef PNimHeavyInterval.rectangle (a b : Nat) : PNimHeavyInterval.Position :=\n  List.replicate (b + 1) (a + 1)\n\ndef PNimHeavyInterval.staircase (a b : Nat) : PNimHeavyInterval.Position :=\n  (List.range (b + 1)).map (fun i => a + 1 - i)\n\n/-- A nonempty partition is heavy when Grundy value equals longest-play length. -/\ndef PNimHeavyInterval.heavy (p : PNimHeavyInterval.Position) : Prop :=\n  p ≠ [] ∧ PNimHeavyInterval.grundy p = p.headD 0 + p.length - 1\n\n/-- Gottlieb-Krnc-Mursic Conjecture 2, with every partition quantifier explicit. -/\ndef wishpool_target_prop : Prop :=\n  ∀ a b : Nat, b ≤ a → PNimHeavyInterval.heavy (PNimHeavyInterval.rectangle a b) →\n    ∀ p : PNimHeavyInterval.Position, PNimHeavyInterval.IsPartition p →\n      PNimHeavyInterval.youngLE (PNimHeavyInterval.staircase a b) p →\n      PNimHeavyInterval.youngLE p (PNimHeavyInterval.rectangle a b) → PNimHeavyInterval.heavy p\n",
+    "state": "preparing",
+    "target_digest": "a346cb44452a869a39198145aff84ef3ad0bb308494ce1d5c4c40764cd93d6d5"
+  },
+  "target_id": "proposition"
+}
