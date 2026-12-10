@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty list represents the partition of zero. The nonempty staircase excludes it from the interval.",
+      "clause": "partitions",
+      "conclusion": "This represents the integer partitions from §2 with order given by the sum of the parts.",
+      "definitions": "Pairwise (· ≥ ·) enforces weak decrease and the Boolean all test enforces positivity at every row.",
+      "dependencies": "The implementation uses List Nat, List.Pairwise and the List.all positivity test.",
+      "hypotheses": "IsPartition is an explicit premise on the candidate. The parameter bound gives valid endpoint partitions.",
+      "nonvacuity": "The list [1] is a partition and occurs as both endpoints when a and b are zero.",
+      "quantifiers": "Each candidate interval position is quantified as a finite list of natural numbers.",
+      "scope_and_credit": "The partition convention is defined by Gottlieb, Krnc, and Muršič in §2, p. 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Deleting every row or every column is legal on a nonempty partition and gives the empty diagram, which has no moves.",
+      "clause": "normal-play-moves",
+      "conclusion": "The enumerated followers give moves (1) and (2). Strict cell-count decrease makes the sum filter redundant for valid partitions.",
+      "definitions": "Proper sublists retain the surviving rows. For column deletion, each row loses the selected indices below its length and zero rows are dropped.",
+      "dependencies": "List.sublists enumerates choices, List.range bounds column indices, and List.sum counts cells.",
+      "hypotheses": "Positive weakly decreasing rows contain all column indices in the first row, and every legal move removes at least one cell.",
+      "nonvacuity": "The one-cell diagram has the legal move to the empty diagram in both move enumerations.",
+      "quantifiers": "From any position a move deletes a nonempty subset of row indices or a nonempty subset of column indices.",
+      "scope_and_credit": "The rules are the authors’ normal-play single-partition game in §3, pp. 4–5.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty diagram has no followers, so its mex is zero, in agreement with the normal terminal convention.",
+      "clause": "sprague-grundy",
+      "conclusion": "The finite minimum computes the ordinary normal-play mex. Duplicate followers do not affect the set.",
+      "definitions": "Grundy takes the minimum excluded value of the finite set of follower values. At least one integer from zero through the set cardinality is absent.",
+      "dependencies": "Target lines 3–10 implement the finite minimum and lines 29–40 use measure List.sum and a Finset of values.",
+      "hypotheses": "Each legal move strictly decreases cell count, so the recursion reaches only smaller positions.",
+      "nonvacuity": "The one-cell diagram has used value set {0} and therefore has Sprague–Grundy value one.",
+      "quantifiers": "Each position has one natural Grundy value defined from all its one-move followers.",
+      "scope_and_credit": "The recursion and terminal value come from §2, p. 4, and the unique terminal diagram from §3, p. 5.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The explicit nonempty guard has no effect on the admissible endpoints or on any interval member.",
+      "clause": "heaviness",
+      "conclusion": "The equality in heavy expresses attainment of the longest-play length by the normal-play Grundy value.",
+      "definitions": "For a nonempty list, headD 0 yields the first part and length yields the number of parts. Their sum minus one gives the longest play.",
+      "dependencies": "The predicate combines the recursive Grundy function with the bound calculated in Proposition 2.",
+      "hypotheses": "The two endpoints are nonempty and the lower bound forces each candidate to have at least one row.",
+      "nonvacuity": "The partition [1] has value one and longest play one, so the heaviness predicate is attained.",
+      "quantifiers": "Heaviness is tested on the upper rectangle and on every partition within the two interval bounds.",
+      "scope_and_credit": "The longest-play formula and the heaviness definition are in and immediately after Proposition 2 on p. 5.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both comparisons allow equality. The empty partition is below every partition by the length and empty zip tests.",
+      "clause": "young-order",
+      "conclusion": "The Lean relation gives the Young order in §2. It places the candidate above the staircase and below the rectangle.",
+      "definitions": "The length condition guarantees that zip pairs every left row. The all test enforces all componentwise inequalities.",
+      "dependencies": "List.zip supplies aligned rows, List.all tests them, and natural comparison gives the non-strict inequalities.",
+      "hypotheses": "Both inputs to each comparison are valid partitions. The right side may contain additional rows.",
+      "nonvacuity": "The two endpoints have equal lengths and all staircase rows are bounded by the rectangle width, so the interval contains its endpoints.",
+      "quantifiers": "For each index present in the left partition its part must be at most the aligned part on the right.",
+      "scope_and_credit": "The authors define the order in §2, p. 3, and use it in the same direction in Conjecture 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When b is zero the interval endpoints coincide at [a + 1]. When b = a the last staircase part equals one.",
+      "clause": "rectangle-and-staircase",
+      "conclusion": "The definitions produce the printed endpoints. The consecutive staircase is weakly decreasing and below the rectangle.",
+      "definitions": "The rectangle repeats a + 1 as a row length. The staircase has ith zero-based part a + 1 − i.",
+      "dependencies": "List.replicate implements the exponent notation and List.range enumerates the indices used in natural subtraction.",
+      "hypotheses": "The smallest staircase row is a − b + 1, which is positive by b ≤ a. Natural b gives a positive row count.",
+      "nonvacuity": "The admissible pair a = b = 0 gives both endpoints equal to the one-cell diagram.",
+      "quantifiers": "For every admitted pair the endpoints each have b + 1 rows, indexed in Lean from zero through b.",
+      "scope_and_credit": "The formulas occur in the authors’ Conjecture 2 and the lower endpoint belongs to the family in Proposition 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The bound includes b = 0 and b = a. Under a zero-row convention at b = −1, both endpoints would be empty and the conclusion would repeat the antecedent.",
+      "clause": "admissible-parameters",
+      "conclusion": "The natural-number formulation covers the integer domain for which the two displayed endpoints are nonempty partitions.",
+      "definitions": "A nonempty rectangle needs positive width a + 1 and height b + 1. The b + 1 staircase parts require a positive final part a − b + 1.",
+      "dependencies": "The positive-part convention in §2 and the staircase domain c ≥ r ≥ 1 in §3 correspond to c = a + 1 and r = b + 1.",
+      "hypotheses": "The three size requirements give exactly 0 ≤ b ≤ a, and that inequality ensures all displayed parts exist and are positive.",
+      "nonvacuity": "The admissible domain contains the one-cell example and the pinned refutation parameters a = 8 and b = 7.",
+      "quantifiers": "The printed quantifier is over integers a and b. On the nonempty endpoint domain it is encoded by natural a and b with b ≤ a.",
+      "scope_and_credit": "The dimension bound makes the well-formed endpoint domain of the printed Conjecture 2 explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both endpoints belong to the closed interval. When b = 0 the candidate equals the common endpoint and the antecedent supplies the conclusion.",
+      "clause": "heavy-interval-implication",
+      "conclusion": "The conclusion is heaviness of the arbitrary candidate. This is the positive universal implication from the paper.",
+      "definitions": "The interval uses both non-strict Young inequalities. Heaviness is equality of Grundy value and longest-play length.",
+      "dependencies": "The target is self-contained over Mathlib. It uses the partition and order predicates, both endpoint definitions and the recursive Grundy function.",
+      "hypotheses": "The hypotheses give a heavy rectangle and a valid partition lying above the staircase and below that rectangle.",
+      "nonvacuity": "The pinned refutation uses a heavy upper rectangle and a strict interior member at a = 8 and b = 7.",
+      "quantifiers": "For every admissible a and b with heavy upper rectangle, the target quantifies over every interval partition p.",
+      "scope_and_credit": "Conjecture 2 is due to the three preprint authors. TrureTuring’s result refutes precisely this implication at the fixed revision.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "9cb0e25c8ca2c142d1119b1ef03357ee7a3cecc40dda07c75388ccc1f642c60f",
+  "repository": "lean4human/L4H-20261210-043517-F535-GottliebKrncMursicPNimHeavyInterval",
+  "reviewer_operation": "site-review-Pl_dIWnYPaMrPHO5cRgojWyPQ8vs1YoX9VY2APNq9U4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The eight clauses cover the positive partition domain, normal-play 1-PNim moves, terminal value and mex, heaviness, Young order, the two endpoints, the parameter domain and the complete positive universal implication. The explicit bounds are precisely the conditions for both displayed endpoints to be nonempty partitions, and the comparisons retain their equality cases. The preprint contains the conjecture and the pinned TrureTuring theorem supplies the independently attributed negation.",
+  "source_digest": "ad34231d0252b76010fb6a9c0495c54de3e0ab16c3817705045963ceea59d6e3",
+  "target_id": "proposition"
+}
