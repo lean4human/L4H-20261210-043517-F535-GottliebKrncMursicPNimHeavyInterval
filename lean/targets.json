@@ -24,6 +24,30 @@
           "value": "该猜想检验矩形分拆的重性是否能推出整个 Young 区间中的重性，其中区间下端为指定的阶梯形分拆。"
         }
       },
+      "review": {
+        "boundary_cases": "The domain includes b = 0, b = a, and both endpoints. The empty diagram is terminal with value zero and is excluded from the interval by its nonempty lower bound.",
+        "correspondence": {
+          "conclusion": "Every candidate in the indicated closed interval has ordinary Grundy value equal to its longest-play length.",
+          "correspondence": "Natural binders express the well-formed parameter domain. Rowwise comparisons and the recursive normal-play Grundy computation match the source.",
+          "definitions": "Sections 2 and 3 supply positive partitions, Young order, normal-play mex, row and column deletion, and the longest-play length.",
+          "hypotheses": "Admissible nonempty endpoints give 0 ≤ b ≤ a. The rectangle is heavy and the arbitrary candidate is a partition meeting both Young bounds.",
+          "reviewer": "site-review-Pl_dIWnYPaMrPHO5cRgojWyPQ8vs1YoX9VY2APNq9U4",
+          "scope": "The target is the positive universal implication for single-partition normal play in the 5 June 2025 preprint.",
+          "source_statement": "Conjecture 2 of arXiv:2506.04991v1, §6, p. 14, quantifies over every partition between the specified staircase and a heavy rectangle."
+        },
+        "dependencies": "The frozen target imports Mathlib. The separate pinned proof citation imports PnimHeavyIntervalRefutation, whose mex comes from CrimGrundyRefutation.",
+        "domains": "Finite positive weakly decreasing row lists represent partitions. Integer parameters for both nonempty endpoints satisfy 0 ≤ b ≤ a.",
+        "evidence": {
+          "audit_sha256": "2475478476c44aa448534f798c6461f283b2dbc4e51858233ff683147c1c0976",
+          "owner_pull_request": 1,
+          "proposal_sha256": "9cb0e25c8ca2c142d1119b1ef03357ee7a3cecc40dda07c75388ccc1f642c60f"
+        },
+        "nonvacuity": "The case a = b = 0 gives the heavy one-cell diagram. At a = 8 and b = 7 the cited refutation uses a heavy rectangle and a strict interior partition.",
+        "preparer": "site-publication-307f20272cc1c88604d76c5b48e8bad295306716",
+        "reviewer": "site-review-Pl_dIWnYPaMrPHO5cRgojWyPQ8vs1YoX9VY2APNq9U4",
+        "source_sha256": "ad34231d0252b76010fb6a9c0495c54de3e0ab16c3817705045963ceea59d6e3",
+        "target_digest": "a346cb44452a869a39198145aff84ef3ad0bb308494ce1d5c4c40764cd93d6d5"
+      },
       "source": {
         "authors": [
           "Eric Gottlieb",
@@ -36,7 +60,7 @@
         "revision": "307f20272cc1c88604d76c5b48e8bad295306716",
         "sha256": "ad34231d0252b76010fb6a9c0495c54de3e0ab16c3817705045963ceea59d6e3"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a346cb44452a869a39198145aff84ef3ad0bb308494ce1d5c4c40764cd93d6d5"
     }
   }
